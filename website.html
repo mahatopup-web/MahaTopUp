@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MahaTopUp Top Up Game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: white;
+    }
+
+    /* Header */
+    header {
+      background: #1f1f1f;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 { color: #FFD700; margin: 0; }
+
+    .search-box input {
+      padding: 7px;
+      border-radius: 20px;
+      border: none;
+      width: 200px;
+    }
+
+    /* Navbar */
+    nav { display: flex; justify-content: center; background: #222; }
+    nav a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+    }
+    nav a:hover { background: #FFD700; color: black; border-radius: 10px; }
+
+    /* Slider */
+    .slider {
+      overflow: hidden;
+      position: relative;
+      max-width: 100%;
+      height: 200px;
+      margin: 10px 0;
+    }
+    .slides {
+      display: flex;
+      width: 400%;
+      animation: slide 20s infinite;
+    }
+    .slides img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    @keyframes slide {
+      0% { margin-left: 0; }
+      25% { margin-left: -100%; }
+      50% { margin-left: -200%; }
+      75% { margin-left: -300%; }
+      100% { margin-left: 0; }
+    }
+
+    /* Section Umum */
+    section { padding: 20px; }
+    section h2 { margin-bottom: 15px; color: #FFD700; }
+
+    /* Grid Default untuk Section Asli - Responsif */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+    .game-card {
+      background: #1f1f1f;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .game-card:hover { transform: scale(1.05); background: rgb(255, 217, 2); color: #121212; }
+    .game-card img { 
+      width: 100%; 
+      height: auto; 
+      border-radius: 10px; 
+    }
+
+    /* Grid untuk Hasil Pencarian - Fixed/Sederhana (ukuran kecil, tidak gede) */
+    #searchResults .game-grid {
+      grid-template-columns: repeat(auto-fit, 150px);  /* Fixed 150px, tidak melebar */
+      gap: 25px;  /* Gap lebih besar agar tidak mepet */
+      justify-items: center;
+    }
+    #searchResults .game-card {
+      width: 150px;  /* Fixed width */
+      height: auto;
+    }
+    #searchResults .game-card img {
+      max-width: 150px;  /* Gambar tidak pernah lebih besar dari 150px */
+      height: auto;
+    }
+
+    /* Saat Search Aktif: Sembunyikan Section Asli */
+    body.search-active section:not(#searchResults) {
+      display: none;  /* Sembunyikan semua section kecuali hasil pencarian */
+    }
+    #searchResults {
+      display: none;  /* Default hidden */
+    }
+    body.search-active #searchResults {
+      display: block;  /* Tampilkan saat search */
+    }
+
+    /* Tambahan untuk Pencarian: Sembunyikan card yang tidak cocok (untuk fallback) */
+    .game-card.hidden {
+      display: none;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #1f1f1f;
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      text-align: center;
+    }
+    /* PERUBAHAN: Sejajarkan semua input/select secara horizontal (centered) */
+    .modal-content input, .modal-content select {
+      width: 90%;
+      padding: 8px;
+      margin: 10px auto;  /* Auto margin untuk center horizontal */
+      border-radius: 5px;
+      border: none;
+      display: block;  /* Pastikan block untuk margin auto bekerja */
+    }
+    .btn {
+      background: #FFD700;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn:hover { background: #e6c200; }
+
+    /* Footer */
+    footer {
+      background: #1f1f1f;
+      padding: 20px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    footer a { color: #FFD700; margin: 0 10px; text-decoration: none; }
+
+    /* Style untuk Button Container di Modal */
+    .button-container {
+      display: flex;
+      flex-direction: column; 
+      gap: 10px; 
+      align-items: center;
+    }
+    
+    .btn {
+      width: 50%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+    }
+
+    .btn.pesan {
+      background-color: #ffcc00;
+      color: black;
+    }
+    
+    .btn.pesan:hover {
+      background-color: rgb(11, 221, 11);
+      color: white;
+    }
+    
+    .btn.batal {
+      width: 25%;
+      padding: 10px;
+      background-color: #ffcc00;
+      color: black;
+    }
+    
+    .btn.batal:hover {
+      background-color: #f70b0b;
+      color: white;
+    }
+
+    /* Efek muncul halus dari bawah */
+    .fade-in {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeInUp 1s ease-out forwards;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>MahaTopUp</h1>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Cari game atau produk...">
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="website.html">Beranda</a>
+    <a href="riwayat.html">Riwayat Transaksi</a>
+    <a href="kontak.html">Kontak kami</a>
+  </nav>
+
+  <!-- Slider -->
+  <div class="slider">
+    <div class="slides">
+      <img src="images/slide 1.jpg" alt="Promo 1">
+      <img src="images/foto kelompok.jpg" alt="Promo 2">
+      <img src="images/slide 3.jpg" alt="Promo 3">
+      <img src="images/slide 4.jpg" alt="Promo 4">
+    </div>
+  </div>
+
+  <!-- Area Hasil Pencarian - Awalnya Hidden, Diisi Dinamis -->
+  <section id="searchResults">
+    <h2>Hasil Pencarian</h2>
+    <div class="game-grid">
+      <!-- Card hasil akan di-clone ke sini oleh JS -->
+    </div>
+  </section>
+
+  <!-- Lagi Laris -->
+  <section id="topup" class="fade-in">
+    <h2>Lagi Laris 🔥</h2>
+    <div class="game-grid">
+      <div class="game-card" onclick="openModal('Mobile Legends')">
+        <img src="images/mlbb.jpg" alt="MLBB">
+        <p>Mobile Legends</p>
+      </div>
+      <div class="game-card" onclick="openModal('Free Fire')">
+        <img src="images/ff.png" alt="Free Fire">
+        <p>Free Fire</p>
+      </div>
+      <div class="game-card" onclick="openModal('Genshin Impact')">
+        <img src="images/GenshinImpact.jpg" alt="Genshin">
+        <p>Genshin Impact</p>
+      </div>
+      <div class="game-card" onclick="openModal('Wuthering Waves')">
+        <img src="images/wuwa.jpg" alt="Wuthering Waves">
+        <p>Wuthering Waves</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top Up Semua Game -->
+  <section id="topup" class="fade-in">
+    <h2>Top Up Semua Game 🎮</h2>
+    <div class="game-grid">
+      <div class="game-card" onclick="openModal('Mobile Legends')">
+        <img src="images/mlbb.jpg"><p>Mobile Legends</p>
+      </div>
+      <div class="game-card" onclick="openModal('Free Fire')">
+        <img src="images/ff.png"><p>Free Fire</p>
+      </div>
+      <div class="game-card" onclick="openModal('Genshin Impact')">
+        <img src="images/GenshinImpact.jpg"><p>Genshin Impact</p>
+      </div>
+      <div class="game-card" onclick="openModal('PUBG Mobile')">
+        <img src="images/pubgm.jpg"><p>PUBG Mobile</p>
+      </div>
+      <div class="game-card" onclick="openModal('Wuthering Waves')">
+        <img src="images/wuwa.jpg"><p>Wuthering Waves</p>
+      </div>
+      <div class="game-card" onclick="openModal('Wild Rift')">
+        <img src="images/wr.jpg"><p>League of Legends: Wild Rift</p>
+      </div>
+      <div class="game-card" onclick="openModal('Roblox')">
+        <img src="images/roblox.png"><p>Roblox</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Isi Pulsa & Paket -->
+  <section id="topup" class="fade-in">
+    <h2>Isi Pulsa Provider 📱</h2>
+    <div class="game-grid">
+      <div class="game-card" onclick="openModal('Telkomsel')">
+        <img src="images/telkom.jpg"><p>Telkomsel</p>
+      </div>
+      <div class="game-card" onclick="openModal('Indosat')">
+        <img src="images/im3.jpg"><p>Indosat</p>
+      </div>
+      <div class="game-card" onclick="openModal('Axis')">
+        <img src="images/Axis.jpg"><p>Axis</p>
+      </div>
+      <div class="game-card" onclick="openModal('Tri')">
+        <img src="images/3.jpg"><p>Tri</p>
+      </div>
+      <div class="game-card" onclick="openModal('By.U')">
+        <img src="images/byu.jpg"><p>By.U</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Transaksi -->
+  <div class="modal" id="orderModal">
+    <div class="modal-content">
+      <h3 id="productName"></h3>
+      <form id="orderForm">
+        
+        <!-- Input ID Game -->
+        <input type="text" id="userInput" placeholder="">
+        
+        <!-- Pilihan Nominal Produk -->
+        <select id="product">
+          <option value="">Pilih Nominal</option>
+          <option></option>
+          <!-- ini default, nanti aku isi contoh buat MLBB, FF, dll. -->
+        </select>
+        
+        <!-- Pilihan Pembayaran -->
+        <select id="payment">
+          <option value="">Pilih Metode Pembayaran</option>
+          <option>DANA</option>
+          <option>OVO</option>
+          <option>Gopay</option>
+          <option>ShoppePay</option>
+          <option>LinkAja</option>
+          <option>Transfer Bank</option>
+        </select>
+
+        <!-- Nomor WhatsApp -->
+        <input type="text" id="wa" placeholder="Nomor WhatsApp">
+        
+        <div class="button-container">
+            <button type="button" class="btn pesan" onclick="pesanSekarang()">Pesan Sekarang</button>
+            <button type="button" class="btn batal" onclick="closeModal()">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-container">
+      <div class="footer-about">
+        <h3>MahaTopUp</h3>
+        <p>No #1 supplier top up game & provider terlaris, murah, aman legal 100% buka 24 Jam dengan channel pembayaran terlengkap di Indonesia.</p>
+      </div>
+  
+      <div class="footer-social">
+        <h3>Ikuti Kami</h3>
+        <a href="https://www.instagram.com/mahatopup.id"><img src="images/ig.png" width="25"></a>
+        <a href="https://github.com/mahatopup-web"><img src="images/github.png" width="25"></a>
+        <a href="https://www.facebook.com/share/19iQJLZeEP/"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="25"></a>
+        <a href="https://www.youtube.com/@mahatopup2025"><img src="images/yt.png" width="25"></a>
+      </div>
+  
+      <div class="footer-contact us">
+        <h3>CONTACT US</h3>
+        <a href="http://t.me/mahatopup">Telegram</a><br>
+        <a href="https://wa.me/6283842082556">WhatsApp</a><br>
+      </div>
+    </div>
+  
+    <div class="footer-bottom">
+      <p>&copy; 2025 MahaTopUp. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    let currentProduct = "";
+    let isPulsa = false;  // Variabel baru untuk cek apakah produk pulsa
+    
+    // Fungsi Pencarian - Hanya satu hasil unik per produk
+    function searchGames() {
+      const input = document.getElementById('searchInput');
+      const filter = input.value.toLowerCase();
+      const allCards = document.querySelectorAll('.game-card');  // Ambil semua card dari section asli
+      const searchGrid = document.querySelector('#searchResults .game-grid');  // Area hasil
+      
+      // Toggle mode search
+      if (filter !== '') {
+        document.body.classList.add('search-active');
+        
+        // Kosongkan hasil sebelumnya
+        searchGrid.innerHTML = '';
+        
+        // Set untuk track nama produk unik (hindari duplikat)
+        const uniqueProducts = new Set();
+        let hasResults = false;
+        
+        allCards.forEach(card => {
+          const productName = card.querySelector('p').textContent.toLowerCase();
+          if (productName.includes(filter) && !uniqueProducts.has(productName)) {
+            // Hanya clone jika nama unik dan cocok
+            const clonedCard = card.cloneNode(true);  // Clone termasuk onclick event
+            searchGrid.appendChild(clonedCard);
+            uniqueProducts.add(productName);  // Tambah ke Set
+            hasResults = true;
+          }
+        });
+        
+        // Jika tidak ada hasil, tampilkan pesan
+        if (!hasResults) {
+          searchGrid.innerHTML = '<p style="text-align: center; color: #FFD700; grid-column: 1 / -1;">Tidak ada hasil untuk "' + input.value + '"</p>';
+        }
+      } else {
+        document.body.classList.remove('search-active');
+        // Reset: Tidak perlu lakukan apa-apa, section asli akan muncul kembali via CSS
+      }
+    }
+    
+    // Event listener untuk real-time search
+    document.getElementById('searchInput').addEventListener('keyup', searchGames);
+    
+    // Buka modal (update: tambah kondisi untuk sembunyikan WA di pulsa)
+    function openModal(product) {
+      currentProduct = product;
+      isPulsa = (product === "Telkomsel" || product === "Indosat" || product === "Axis" || product === "Tri" || product === "By.U");
+      
+      document.getElementById("productName").innerText = "Top Up " + product;
+      document.getElementById("userInput").placeholder = isPulsa 
+        ? "Masukkan Nomor HP" 
+        : "Masukkan ID Game";  // Untuk game: ID Game, pulsa: Nomor HP
+      
+      // Kontrol visibility input WA
+      const waInput = document.getElementById("wa");
+      if (isPulsa) {
+        waInput.style.display = "none";  // Sembunyikan untuk pulsa
+        waInput.value = "";  // Clear jika ada
+      } else {
+        waInput.style.display = "block";  // Tampilkan untuk game
+        waInput.placeholder = "Nomor WhatsApp";  // Pastikan placeholder benar
+      }
+      
+      // Ganti isi nominal sesuai game/produk
+      let select = document.getElementById("product");
+      select.innerHTML = '<option value="">Pilih Nominal</option>';
+    
+      let opsi = [];
+    
+      if (product === "Mobile Legends") {
+        opsi = ["86 Diamonds - Rp 20.000", "172 Diamonds - Rp 40.000", "257 Diamonds - Rp 60.000"];
+      } 
+      else if (product === "Free Fire") {
+        opsi = ["70 Diamonds - Rp 10.000", "140 Diamonds - Rp 20.000", "355 Diamonds - Rp 50.000"];
+      } 
+      else if (product === "Genshin Impact") {
+        opsi = ["60 Genesis Crystal - Rp 15.000", "330 Genesis Crystal - Rp 75.000", "1090 Genesis Crystal - Rp 230.000"];
+      } 
+      else if (product === "PUBG Mobile") {
+        opsi = ["60 UC - Rp 15.000", "325 UC - Rp 70.000", "660 UC - Rp 130.000"];
+      } 
+      else if (product === "Wuthering Waves") {
+        opsi = ["60 Astrite - Rp 14.000", "330 Astrite - Rp 70.000", "1090 Astrite - Rp 210.000"];
+      } 
+      else if (product === "Wild Rift") {
+        opsi = ["400 Wild Cores - Rp 40.000", "1000 Wild Cores - Rp 90.000", "2050 Wild Cores - Rp 170.000"];
+      } 
+      else if (product === "Roblox") {
+        opsi = ["80 Robux - Rp 15.000", "400 Robux - Rp 70.000", "880 Robux - Rp 140.000"];
+      } 
+      else if (isPulsa) {  // Untuk semua pulsa, opsi sama
+        opsi = ["Pulsa Rp 10.000", "Pulsa Rp 25.000", "Pulsa Rp 50.000", "Pulsa Rp 100.000"];
+      }
+    
+      // Tambahkan ke select
+      opsi.forEach(o => {
+        let option = document.createElement("option");
+        option.textContent = o;
+        option.value = o;  // Value = teks lengkap
+        select.appendChild(option);
+      });
+    
+      document.getElementById("orderModal").style.display = "flex";
+    }
+    
+    function closeModal() {
+      document.getElementById("orderModal").style.display = "none";
+      
+      // Reset visibility WA saat tutup modal (untuk konsistensi)
+      const waInput = document.getElementById("wa");
+      waInput.style.display = "block";  // Kembali tampil untuk modal selanjutnya
+    }
+    
+    // Fungsi FIX: Pesan Sekarang (update: validasi kondisional untuk pulsa)
+    function pesanSekarang() {
+      // Ambil data dari form
+      const userid = document.getElementById("userInput").value.trim();  // Nomor HP atau ID Game
+      const nominalPilihan = document.getElementById("product").value;  // String lengkap
+      const pay = document.getElementById("payment").value;
+      const waInput = document.getElementById("wa");
+      let wa = waInput.value.trim();
+    
+      // Validasi sederhana (kondisional untuk pulsa)
+      if (!userid || !nominalPilihan || !pay) {
+        alert("Mohon lengkapi kolom yang tersedia: Nomor HP/ID, Nominal, dan Pembayaran!");
+        return;
+      }
+    
+      // Untuk pulsa: WA tidak wajib, set ke userid jika kosong
+      if (isPulsa) {
+        if (!wa) {
+          wa = userid;  // Gunakan nomor HP sebagai WA (biar riwayat lengkap)
+        }
+      } else {
+        // Untuk game: WA wajib
+        if (!wa) {
+          alert("Mohon isi Nomor WhatsApp untuk konfirmasi game!");
+          return;
+        }
+      }
+    
+      // Parsing nominal: Ekstrak angka dari "Rp XX.XXX"
+      const nominalMatch = nominalPilihan.match(/Rp\s*([\d.]+)/);
+      let nominal = 0;
+      if (nominalMatch) {
+        nominal = parseInt(nominalMatch[1].replace(/\./g, ''));  // e.g., "20.000" → 20000
+      } else {
+        alert("Error parsing nominal! Coba pilih ulang.");
+        return;
+      }
+    
+      // Simpan transaksi
+      let transaksi = JSON.parse(localStorage.getItem("transaksi")) || [];
+    
+      let transaksiBaru = {
+        game: currentProduct,
+        userid: userid,
+        jumlah: nominalPilihan,  // String lengkap untuk tampilan
+        nominal: nominal,        // Number untuk proses
+        pembayaran: pay,
+        whatsapp: wa,            // Bisa nomor HP untuk pulsa
+        status: "Pending",
+        tanggal: new Date().toLocaleString("id-ID")
+      };
+    
+      // Simpan ke daftar transaksi
+      transaksi.push(transaksiBaru);
+      localStorage.setItem("transaksi", JSON.stringify(transaksi));
+    
+      // Simpan transaksi terakhir untuk succes.html
+      localStorage.setItem("transaksiTerbaru", JSON.stringify(transaksiBaru));
+    
+      // Debug: Log ke console
+      console.log("Transaksi disimpan:", transaksiBaru);
+    
+      // Pindah ke halaman sukses
+      window.location.href = "succes.html";
+    }
+    </script>
+    
+    
+</body>
+</html>

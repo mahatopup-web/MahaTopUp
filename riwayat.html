@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Transaksi - MahaTopUp</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #121212;  /* Dark theme konsisten */
+      color: white;
+    }
+
+    /* Header (sama seperti index.html) */
+    header {
+      background: #1f1f1f;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 0;  /* Rapat dengan nav */
+    }
+
+    header h1 { 
+      color: #FFD700; 
+      margin: 0; 
+    }
+
+    /* Navbar (sama seperti index.html: flex center, hover gold) */
+    nav { 
+      display: flex; 
+      justify-content: center; 
+      background: #222; 
+      margin-bottom: 20px; 
+    }
+    nav a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+    }
+    nav a:hover { 
+      background: #FFD700; 
+      color: black; 
+      border-radius: 10px; 
+    }
+    nav a.active {  /* Highlight Riwayat sebagai active */
+      background: #FFD700;
+      color: black;
+      border-radius: 10px;
+    }
+
+    /* Section Riwayat (sama seperti section di index.html) */
+    section { 
+      padding: 30px 20px; 
+      background: #1f1f1f;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Tombol Refresh (gold theme, sama seperti button lain - LEBAR AUTO, TIDAK FULL) */
+    .refresh-btn {
+      background: #FFD700;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: block;
+      margin: 20px auto 0;  /* Margin atas untuk jarak dari riwayat, auto center */
+      font-size: 16px;
+      font-weight: bold;
+      width: auto;  /* Lebar sesuai teks, tidak fixed */
+    }
+    .refresh-btn:hover { 
+      background: #ececeb; 
+    }
+
+    /* Tabel Riwayat (update: border-radius, hover dark) */
+    .riwayat-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #222;  /* Darker untuk konsistensi */
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);  /* Shadow subtle */
+    }
+    .riwayat-table th, .riwayat-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #333;
+    }
+    .riwayat-table th {
+      background: #1f1f1f;  /* Sama seperti header */
+      color: #FFD700;
+      font-weight: bold;
+    }
+    .riwayat-table tr:hover {
+      background: #1f1f1f;  /* Hover subtle dark */
+    }
+    .status-pending { 
+      color: #FFD700; 
+      font-weight: bold; 
+    }
+    .status-sukses { 
+      color: #00FF00; 
+      font-weight: bold; 
+    }
+
+    /* Kosong State (sama style no-riwayat sebelumnya) */
+    .no-data {
+      text-align: center;
+      color: #FFD700;  /* Gold accent */
+      font-style: italic;
+      font-size: 18px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    /* Footer (sama seperti index.html) */
+    footer {
+      background: #1f1f1f;
+      padding: 20px;
+      text-align: center;
+      margin-top: 40px;
+    }
+    footer a { 
+      color: #FFD700; 
+      margin: 0 10px; 
+      text-decoration: none; 
+    }
+    footer a:hover { 
+      text-decoration: underline; 
+    }
+
+    /* Responsif: Tabel scroll horizontal di HP (sama seperti grid di index.html) */
+    @media (max-width: 768px) {
+      section { padding: 20px 10px; }
+      .riwayat-table {
+        overflow-x: auto;  /* Scroll horizontal jika tabel terlalu lebar */
+        display: block;
+        white-space: nowrap;
+      }
+      .riwayat-table thead, .riwayat-table tbody, .riwayat-table tr {
+        display: block;
+      }
+      .riwayat-table th, .riwayat-table td {
+        min-width: 120px;  /* Minimal width kolom di HP */
+      }
+      nav { flex-wrap: wrap; }  /* Nav wrap jika HP kecil */
+      /* Tombol refresh: TIDAK full-width, tetap auto */
+      .refresh-btn { 
+        width: auto;  /* Pastikan lebar sesuai teks di HP */
+        padding: 12px 24px;  /* Sedikit lebih besar padding di HP untuk mudah sentuh */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>MahaTopUp - Riwayat Transaksi</h1>  <!-- Tambah nama brand untuk konsistensi -->
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="website.html">Beranda</a>  <!-- Ganti ke index.html (sesuai file home Anda) -->
+    <a href="riwayat.html" class="active">Riwayat Transaksi</a>
+    <a href="kontak.html">Kontak kami</a>
+  </nav>
+
+  <!-- Section Riwayat -->
+  <section>
+    <!-- Area Tampilan Riwayat (sekarang di atas tombol) -->
+    <div id="riwayatContainer">
+      <p class="no-data">Belum ada transaksi. Lakukan top up di halaman Beranda!</p>
+    </div>
+
+    <!-- Tombol Refresh (PINDAH KE BAWAH: Setelah riwayat, lebar auto) -->
+    <button class="refresh-btn" onclick="loadRiwayat()">🔄 Refresh Riwayat</button>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 MahaTopUp. All Rights Reserved.</p>
+    <a href="https://www.facebook.com/share/1A5toYeBsK/">Facebook</a> | 
+    <a href="https://www.instagram.com/mahatopup.id">Instagram</a> | 
+    <a href="https://wa.me/6283842082556">WhatsApp</a>
+  </footer>
+
+  <script>
+    // Fungsi utama: Load dan tampilkan riwayat dari localStorage (tetap sama, fungsi sudah OK)
+    function loadRiwayat() {
+      const transaksi = JSON.parse(localStorage.getItem("transaksi")) || [];
+      const container = document.getElementById("riwayatContainer");
+
+      if (transaksi.length === 0) {
+        container.innerHTML = '<p class="no-data">Belum ada transaksi. Lakukan top up di halaman home!</p>';
+        return;
+      }
+
+      // Buat tabel HTML
+      let tableHTML = `
+        <table class="riwayat-table">
+          <thead>
+            <tr>
+              <th>Game/Produk</th>
+              <th>ID/User</th>
+              <th>Nominal</th>
+              <th>Pembayaran</th>
+              <th>WhatsApp</th>
+              <th>Status</th>
+              <th>Tanggal</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      transaksi.forEach((item, index) => {
+        // Parsing nominal: Jika ada field 'nominal' (number), format sebagai Rp XX.XXX
+        // Fallback ke 'jumlah' (string lengkap)
+        let nominalDisplay = item.jumlah || '';
+        if (item.nominal) {
+          nominalDisplay = 'Rp ' + item.nominal.toLocaleString('id-ID');  // e.g., 20000 → Rp 20.000
+        } else if (typeof item.jumlah === 'string') {
+          // Ekstrak dari string seperti "86 Diamonds - Rp 20.000"
+          const match = item.jumlah.match(/Rp\s*([\d.]+)/);
+          if (match) {
+            nominalDisplay = 'Rp ' + match[1];
+          }
+        }
+
+        // Status class
+        const statusClass = item.status === 'Sukses' ? 'status-sukses' : 'status-pending';
+
+        tableHTML += `
+          <tr>
+            <td>${item.game || 'N/A'}</td>
+            <td>${item.userid || 'N/A'}</td>
+            <td>${nominalDisplay}</td>
+            <td>${item.pembayaran || 'N/A'}</td>
+            <td>${item.whatsapp || 'N/A'}</td>
+            <td class="${statusClass}">${item.status || 'Pending'}</td>
+            <td>${item.tanggal || 'N/A'}</td>
+          </tr>
+        `;
+      });
+
+      tableHTML += `
+          </tbody>
+        </table>
+      `;
+
+      container.innerHTML = tableHTML;
+
+      // Debug: Log ke console (tetap untuk troubleshooting)
+      console.log("Riwayat dimuat:", transaksi);
+    }
+
+    // Load otomatis saat halaman dibuka
+    window.onload = function() {
+      loadRiwayat();
+    };
+
+    // Optional: Auto-refresh setiap 10 detik (untuk simulasi real-time, tapi jangan berlebihan)
+    // setInterval(loadRiwayat, 10000);  // Uncomment jika mau
+  </script>
+
+</body>
+</html>
